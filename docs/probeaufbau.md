@@ -32,17 +32,19 @@ als Text möglich.
 
 ## Ergebnisse
 
-„Wine“ steht für einen Lauf der Windows-Programme mit Wine 9 unter Linux am 22.12.2026. Das ersetzt keinen Test unter Windows.
-Die automatischen Tests für die Spalte „Windows“ sind vorhanden (`tests/ReleaseScout.Windows.Tests`), aber noch nicht gelaufen.
+Automatisch geprüft am 22.12.2026 auf einem GitHub-Rechner mit Windows
+([CI-Lauf 51078219890](https://github.com/UweHenker/ReleaseScoutArena/actions/runs/51078219890)), einmal aus dem Build und einmal
+mit den per MSI installierten Programmen. Bilder und Probebericht liegen dort im Artefakt `pruefnachweise`. Ein Lauf auf einem
+Support-PC steht noch aus.
 
-| Prüfung (Scout Test-App) | Wine | Windows | MEDICAL OFFICE |
-|---|---|---|---|
-| Einzelbild des Hauptfensters | nicht prüfbar, Wine liefert ein leeres Bild | offen | offen |
-| Bild eines offenen Dialogs | nicht prüfbar | offen | offen |
-| Verdeckendes fremdes Fenster nicht im Bild | nicht prüfbar | offen | offen |
-| Minimiertes Fenster wird abgelehnt | bestanden | offen | offen |
-| Beendeter oder neu gestarteter Prozess wird abgelehnt | bestanden | offen | offen |
-| UI-Automation-Ereignisse | nicht prüfbar, fehlt in Wine | offen | offen |
-| DPI-Skalierung 100, 150 und 200 % | nicht geprüft | offen, von Hand | offen |
-| RDP-Sitzung einschließlich Trennen | nicht geprüft | offen, von Hand | offen |
-| Sperrbildschirm unterbricht die Aufnahme | bestanden mit nachgestellter Windows-Nachricht | offen | entfällt |
+| Prüfung | Scout Test-App | MEDICAL OFFICE |
+|---|---|---|
+| Einzelbild des Hauptfensters | bestanden | offen |
+| Bild eines offenen Dialogs | bestanden | offen |
+| Verdeckendes fremdes Fenster nicht im Bild | bestanden | offen |
+| Minimiertes Fenster wird abgelehnt | bestanden | offen |
+| Beendeter oder neu gestarteter Prozess wird abgelehnt | bestanden | offen |
+| UI-Automation meldet Schaltfläche und Dialog | bestanden | offen |
+| Sperrbildschirm unterbricht die Aufnahme | bestanden mit nachgestellter Windows-Nachricht | entfällt |
+| DPI-Skalierung 100, 150 und 200 % | offen, von Hand | offen |
+| RDP-Sitzung einschließlich Trennen | offen, von Hand | offen |
