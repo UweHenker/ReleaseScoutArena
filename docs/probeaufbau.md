@@ -48,3 +48,6 @@ Support-PC steht noch aus.
 | Sperrbildschirm unterbricht die Aufnahme | bestanden mit nachgestellter Windows-Nachricht | entfällt |
 | DPI-Skalierung 100, 150 und 200 % | offen, von Hand | offen |
 | RDP-Sitzung einschließlich Trennen | offen, von Hand | offen |
+
+Grenze der UI-Automation: Windows meldet Ereignisse zeitversetzt. Ein Dialog, der sofort wieder schließt, kann deshalb fehlen. Das
+ist für die automatische Erkennung (RS-10) zu berücksichtigen, Schritte von Hand bleiben maßgeblich.
