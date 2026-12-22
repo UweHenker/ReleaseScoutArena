@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "scout-testapp",
+  "version": 1,
+  "productId": "SCOUT-TESTAPP",
+  "displayName": "Scout Test-App",
+  "environment": "Lokale Test-App mit synthetischen Daten",
+  "buildSource": "fileVersion",
+  "capture": {
+    "enabled": true,
+    "processNames": ["ReleaseScout.TestApp"],
+    "windowTitlePattern": "^Scout Test-App ",
+    "testContextPattern": "\\[TESTSYSTEM\\]",
+    "allowOwnedDialogs": true
+  }
+}

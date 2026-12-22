@@ -1,0 +1,12 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!-- Aufruf über build/build-msi.ps1. Erwartet die veröffentlichten Programme in PublishDir. -->
+  <PropertyGroup>
+    <OutputName>ReleaseScoutArena-$(Version)-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Cultures>de-DE</Cultures>
+    <DefineConstants>ProductVersion=$(Version)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <BindPath Include="$(AppDir)" BindName="app" />
+  </ItemGroup>
+</Project>

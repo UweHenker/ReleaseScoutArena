@@ -1,0 +1,35 @@
+# Build
+bin/
+obj/
+/artifacts/
+TestResults/
+*.msi
+*.wixpdb
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Lokale Konfiguration und Zugangsdaten
+appsettings.Local.json
+appsettings.*.local.json
+.env
+.env.*
+!.env.example
+secrets.json
+*.pfx
+*.key
+*.local.profile.json
+
+# Logdateien, Mitschnitte, lokale Datenbanken
+logs/
+*.log
+*.trx
+sessions/
+probe-results/
+*.db
+*.sqlite*
+*.bak

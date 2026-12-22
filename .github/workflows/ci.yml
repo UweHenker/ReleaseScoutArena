@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      SCOUT_SCREENSHOTS: ${{ github.workspace }}\artifacts\screens
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Solution bauen
+        run: dotnet build ReleaseScoutArena.slnx -c Release
+
+      - name: Automatisierte Tests
+        run: dotnet test ReleaseScoutArena.slnx -c Release --no-build --logger "console;verbosity=normal"
+
+      - name: MSI bauen
+        run: ./build/build-msi.ps1
+
+      - name: MSI installieren
+        run: |
+          $msi = Get-ChildItem artifacts/msi -Recurse -Filter *.msi | Select-Object -First 1
+          $p = Start-Process msiexec -ArgumentList '/i', "`"$($msi.FullName)`"", '/qn', '/l*v', 'artifacts\install.txt' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content artifacts\install.txt -Tail 60; throw "Installation: $($p.ExitCode)" }
+          Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Release Scout Arena"
+
+      - name: Installierte Programme testen
+        env:
+          SCOUT_APP_DIR: C:\Program Files\Release Scout Arena
+        run: dotnet test tests/ReleaseScout.Windows.Tests -c Release --no-build --logger "console;verbosity=normal"
+
+      - name: Probeaufbau mit der Test-App
+        run: |
+          $dir = 'C:\Program Files\Release Scout Arena'
+          $app = Start-Process "$dir\ReleaseScout.TestApp.exe" -PassThru
+          $null = $app.WaitForInputIdle(20000)
+          Start-Sleep 2
+          & "$dir\ReleaseScout.Probe.exe" --profile scout-testapp --seconds 3 --out artifacts\probe --save-image
+          $code = $LASTEXITCODE
+          Stop-Process -Id $app.Id
+          Get-Content artifacts\probe\*.json
+          exit $code
+
+      - name: MSI deinstallieren
+        run: |
+          $msi = Get-ChildItem artifacts/msi -Recurse -Filter *.msi | Select-Object -First 1
+          $p = Start-Process msiexec -ArgumentList '/x', "`"$($msi.FullName)`"", '/qn' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Deinstallation: $($p.ExitCode)" }
+          if (Test-Path 'C:\Program Files\Release Scout Arena') { throw 'Programmordner ist noch vorhanden.' }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msi
+          path: artifacts/msi/**/*.msi
+          if-no-files-found: error
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pruefnachweise
+          path: |
+            artifacts/screens
+            artifacts/probe
+            artifacts/install.txt

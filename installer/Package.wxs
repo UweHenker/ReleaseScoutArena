@@ -1,0 +1,35 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Release Scout Arena" Manufacturer="Release Scout Arena" Version="$(ProductVersion)"
+           Language="1031" Codepage="1252" Scope="perMachine" UpgradeCode="7145906C-0422-4D1E-97DB-7237B651E471">
+    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von Release Scout Arena ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Release Scout Arena" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="MenuFolder" Name="Release Scout Arena" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Release Scout Arena">
+      <Files Directory="INSTALLFOLDER" Include="!(bindpath.app)**">
+        <Exclude Files="!(bindpath.app)ReleaseScout.Recorder.exe" />
+        <Exclude Files="!(bindpath.app)ReleaseScout.TestApp.exe" />
+        <Exclude Files="!(bindpath.app)**.pdb" />
+      </Files>
+      <Component Directory="INSTALLFOLDER">
+        <File Id="RecorderExe" Source="!(bindpath.app)ReleaseScout.Recorder.exe" KeyPath="yes">
+          <Shortcut Id="RecorderShortcut" Directory="MenuFolder" Name="Release Scout Rekorder"
+                    WorkingDirectory="INSTALLFOLDER" Advertise="yes" />
+        </File>
+        <RemoveFolder Id="RemoveMenuFolder" Directory="MenuFolder" On="uninstall" />
+      </Component>
+      <Component Directory="INSTALLFOLDER">
+        <File Id="TestAppExe" Source="!(bindpath.app)ReleaseScout.TestApp.exe" KeyPath="yes">
+          <Shortcut Id="TestAppShortcut" Directory="MenuFolder" Name="Scout Test-App"
+                    WorkingDirectory="INSTALLFOLDER" Advertise="yes" />
+        </File>
+      </Component>
+    </Feature>
+  </Package>
+</Wix>

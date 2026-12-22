@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ReleaseScout.Core/ReleaseScout.Core.csproj" />
+    <Project Path="src/ReleaseScout.Intranet/ReleaseScout.Intranet.csproj" />
+    <Project Path="src/ReleaseScout.Probe/ReleaseScout.Probe.csproj" />
+    <Project Path="src/ReleaseScout.Recorder/ReleaseScout.Recorder.csproj" />
+    <Project Path="src/ReleaseScout.TestApp/ReleaseScout.TestApp.csproj" />
+    <Project Path="src/ReleaseScout.Windows/ReleaseScout.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ReleaseScout.Core.Tests/ReleaseScout.Core.Tests.csproj" />
+    <Project Path="tests/ReleaseScout.Intranet.Tests/ReleaseScout.Intranet.Tests.csproj" />
+    <Project Path="tests/ReleaseScout.Windows.Tests/ReleaseScout.Windows.Tests.csproj" />
+  </Folder>
+</Solution>

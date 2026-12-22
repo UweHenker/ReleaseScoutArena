@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "medical-office",
+  "version": 1,
+  "productId": "MEDICAL-OFFICE",
+  "displayName": "MEDICAL OFFICE",
+  "environment": "MEDICAL-OFFICE-Testinstanz (Freigabe offen)",
+  "buildSource": "manual",
+  "capture": {
+    "enabled": false,
+    "note": "Prozessname, Fenstertitel und Testkennzeichen sind noch nicht mit der IT geprüft. Schritte und Funde lassen sich als Text erfassen."
+  }
+}
