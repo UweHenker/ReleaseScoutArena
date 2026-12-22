@@ -1,7 +1,8 @@
 :root { color-scheme: light dark; --line: #98a2b3; --muted: #667085; }
 body { font: 16px/1.5 "Segoe UI", system-ui, sans-serif; margin: 0 auto; max-width: 70rem; padding: 1rem 1.5rem 3rem; }
 header { align-items: baseline; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-header a { color: inherit; font-weight: 600; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+header a { color: inherit; font-weight: 600; padding: .25rem 0; }
 .muted { color: var(--muted); }
 .table { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; }
@@ -13,3 +14,20 @@ dd { margin: 0; }
 ol { padding-left: 1.5rem; }
 li { margin-bottom: 1rem; }
 img { border: 1px solid var(--line); display: block; height: auto; margin-top: .5rem; max-width: 100%; }
+label { display: block; margin: .5rem 0; }
+label.check { align-self: center; }
+input:not([type=checkbox]), select, textarea { box-sizing: border-box; display: block; font: inherit; margin-top: .25rem; max-width: 100%; padding: .4rem; }
+textarea { width: 100%; }
+button { font: inherit; padding: .4rem 1rem; }
+.fields { align-items: end; display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.fields button { margin: .5rem 0; }
+.row { border-bottom: 1px solid var(--line); }
+.account { align-self: center; min-width: 12rem; overflow-wrap: anywhere; }
+.decisions { display: grid; gap: 1rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.count { display: inline-block; margin-right: 1.5rem; }
+.number { font-variant-numeric: tabular-nums; text-align: right; }
+.problem, .message { border-left: 4px solid; padding: .5rem 1rem; }
+.problem { border-color: #d92d20; }
+.message { border-color: #079455; }
+.ranking { font-size: 1.35rem; max-width: 45rem; }
+summary { cursor: pointer; padding: .5rem 0; }

@@ -1,0 +1,23 @@
+@page "/admin/teilnehmer"
+@model ReleaseScout.Intranet.Pages.Admin.ParticipantsModel
+@{ ViewData["Title"] = "Teilnehmer"; }
+<h1>Teilnehmer</h1>
+<h2>Firmenkonto aufnehmen</h2>
+<form method="post" asp-page-handler="Add" class="fields">
+  <label>Konto <input name="account" placeholder="DOMÄNE\name" maxlength="200" required /></label>
+  <label>Anzeigename <input name="displayName" maxlength="100" required /></label>
+  <label>Rolle <partial name="_Role" model="ParticipantRole.Support" /></label>
+  <button>Aufnehmen</button>
+</form>
+<h2>Bestehende Teilnehmer</h2>
+@foreach (var participant in Model.Participants)
+{
+  <form method="post" asp-page-handler="Save" class="fields row">
+    <input type="hidden" name="id" value="@participant.Id" />
+    <strong class="account">@participant.Account</strong>
+    <label>Anzeigename <input name="displayName" value="@participant.DisplayName" maxlength="100" required /></label>
+    <label>Rolle <partial name="_Role" model="participant.Role" /></label>
+    <label class="check"><input type="checkbox" name="isActive" value="true" checked="@participant.IsActive" /> aktiv</label>
+    <button>Speichern</button>
+  </form>
+}

@@ -1,0 +1,16 @@
+@page "/missionen"
+@model MissionsModel
+@{ ViewData["Title"] = "Missionen"; }
+<h1>Missionen</h1>
+@if (Model.Missions.Count == 0)
+{
+  <p>Zurzeit sind keine Missionen offen.</p>
+}
+@foreach (var mission in Model.Missions)
+{
+  <section>
+    <h2>@mission.Title</h2>
+    <p class="muted">@mission.ReleaseBuild!.ProductId · Release @mission.ReleaseBuild.Name · Build @mission.ReleaseBuild.Build</p>
+    <p class="text">@mission.Task</p>
+  </section>
+}

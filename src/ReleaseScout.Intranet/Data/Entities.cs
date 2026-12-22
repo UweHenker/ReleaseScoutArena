@@ -66,6 +66,21 @@ public sealed class Report
     public required string Actual { get; set; }
     public string? OpenQuestions { get; set; }
     public required bool WasInterrupted { get; set; }
+
+    /// <summary>Quartal des Eingangs. Maßgeblich für Listen, Rangliste und Gutschrift.</summary>
+    public required Quarter Quarter { get; set; }
+
+    public ReportStatus Status { get; set; } = ReportStatus.Open;
+
+    /// <summary>Hauptfund, wenn diese Meldung ein Duplikat ist.</summary>
+    public Guid? DuplicateOfId { get; set; }
+
+    public Report? DuplicateOf { get; set; }
+
+    /// <summary>Zählt jede Änderung. Gleichzeitige Entscheidungen auf demselben Stand scheitern daran.</summary>
+    public int Version { get; set; }
+
+    public List<ReportEvent> Events { get; set; } = [];
     public List<ReportEntry> Entries { get; set; } = [];
 }
 
@@ -87,7 +102,68 @@ public sealed class ReportImage
     public required byte[] Png { get; set; }
 }
 
-/// <summary>Buchung im Punktekonto. Wird nur ergänzt, nie geändert. Regeln und Oberfläche folgen mit RS-06.</summary>
+public enum ReportStatus
+{
+    Open,
+
+    /// <summary>Die QS wartet auf eine Antwort des Melders.</summary>
+    Question,
+    Confirmed,
+    Duplicate,
+    Rejected,
+}
+
+public enum ReportEventKind
+{
+    Question,
+    Answer,
+    Confirmed,
+    Duplicate,
+    Rejected,
+
+    /// <summary>Entscheidung zurückgenommen, die Meldung ist wieder offen.</summary>
+    Revoked,
+}
+
+/// <summary>Eintrag im Verlauf einer Meldung. Wird nur ergänzt, nie geändert.</summary>
+public sealed class ReportEvent
+{
+    /// <summary>Vorgangs-ID des Formulars, damit erneutes Senden nichts doppelt auslöst.</summary>
+    public required Guid Id { get; set; }
+
+    public required Guid ReportId { get; set; }
+    public required ReportEventKind Kind { get; set; }
+    public required int ParticipantId { get; set; }
+    public Participant? Participant { get; set; }
+    public required DateTime AtUtc { get; set; }
+    public string? Text { get; set; }
+}
+
+/// <summary>Punktewert für einen bestätigten Hauptfund. Der neueste Eintrag je Produkt gilt.</summary>
+public sealed class PointRule
+{
+    public const int DefaultPoints = 10;
+
+    public int Id { get; set; }
+    public required string ProductId { get; set; }
+    public required int Points { get; set; }
+    public required string Reason { get; set; }
+    public required int CreatedById { get; set; }
+    public Participant? CreatedBy { get; set; }
+    public required DateTime CreatedAtUtc { get; set; }
+}
+
+public sealed class Mission
+{
+    public int Id { get; set; }
+    public required string Title { get; set; }
+    public required string Task { get; set; }
+    public required int ReleaseBuildId { get; set; }
+    public ReleaseBuild? ReleaseBuild { get; set; }
+    public bool IsOpen { get; set; } = true;
+}
+
+/// <summary>Buchung im Punktekonto. Wird nur ergänzt, nie geändert.</summary>
 public sealed class PointEntry
 {
     public int Id { get; set; }
@@ -98,7 +174,13 @@ public sealed class PointEntry
     public required int ParticipantId { get; set; }
     public Participant? Participant { get; set; }
     public required string ProductId { get; set; }
+
+    /// <summary>Quartal, für das die Buchung zählt.</summary>
+    public required Quarter Quarter { get; set; }
+
+    /// <summary>Meldung bei Gutschrift und Gegenbuchung, null bei einer Korrektur.</summary>
     public Guid? ReportId { get; set; }
+
     public Report? Report { get; set; }
     public required int Points { get; set; }
     public required string Reason { get; set; }

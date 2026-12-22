@@ -1,0 +1,6 @@
+@model ParticipantRole
+<select name="role">
+  <option value="Support" selected="@(Model == ParticipantRole.Support)">Support</option>
+  <option value="Qa" selected="@(Model == ParticipantRole.Qa)">QS</option>
+  <option value="Admin" selected="@(Model == ParticipantRole.Admin)">Admin</option>
+</select>

@@ -11,7 +11,7 @@ er begleitet, steht in einem Profil.
 | Rekorder (WPF) | `src/ReleaseScout.Recorder` | nutzbar, reicht geprüfte Meldungen ein |
 | Test-App mit absichtlichem Fehler (WPF) | `src/ReleaseScout.TestApp` | nutzbar |
 | Probeaufbau (Konsole) | `src/ReleaseScout.Probe` | nutzbar |
-| Intranet-Dienst (ASP.NET Core) | `src/ReleaseScout.Intranet` | Anmeldung, Meldungen, KI-Entwurf. QS-Entscheidungen und Punkte fehlen noch |
+| Intranet-Dienst (ASP.NET Core) | `src/ReleaseScout.Intranet` | Anmeldung, Meldungen, KI-Entwurf, QS-Entscheidungen, Punkte, Rangliste, Verwaltung |
 
 `ReleaseScout.Core` enthält Sitzungen, Profile und Speicherung ohne Windows-Bezug, `ReleaseScout.Windows` die
 Fensteraufnahme und UI-Automation.
@@ -55,7 +55,7 @@ dotnet run --no-launch-profile -- profile approve ../../profiles/scout-testapp.p
 ```
 
 ```powershell
-dotnet run --no-launch-profile -- release open SCOUT-TESTAPP Demo 0.2.0.0
+dotnet run --no-launch-profile -- release open SCOUT-TESTAPP Demo 0.3.0.0
 ```
 
 Den Rekorder verbindet `$env:RELEASESCOUT_SERVER = 'http://localhost:5080'` vor dem Start.
@@ -76,7 +76,7 @@ getestet und wieder deinstalliert wurde.
 Stille Installation:
 
 ```powershell
-msiexec /i ReleaseScoutArena-0.2.0-x64.msi /qn
+msiexec /i ReleaseScoutArena-0.3.0-x64.msi /qn
 ```
 
 Das MSI ist nicht signiert, Windows zeigt daher „Unbekannter Herausgeber“. Für ein Update die `Version` in
@@ -100,6 +100,7 @@ Das MSI ist nicht signiert, Windows zeigt daher „Unbekannter Herausgeber“. F
 - [Profilformat](docs/profilformat.md)
 - [Betrieb des Intranet-Dienstes](docs/betrieb.md)
 - [Meldungen und KI-Entwurf](docs/meldungen.md)
+- [QS-Entscheidungen, Punkte und Rangliste](docs/punkte.md)
 - [Missionen](docs/missionen.md)
 
 ## Regeln für das Repository

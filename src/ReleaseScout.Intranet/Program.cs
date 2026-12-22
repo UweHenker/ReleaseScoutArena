@@ -1,7 +1,11 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.DataProtection.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using ReleaseScout.Core;
 using ReleaseScout.Intranet;
 using ReleaseScout.Intranet.Api;
@@ -43,8 +47,8 @@ builder.Services.AddScoped<IClaimsTransformation, ParticipantClaims>();
 var participant = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().RequireClaim(ParticipantClaims.IdClaim).Build();
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(ParticipantClaims.ParticipantPolicy, participant)
-    .AddPolicy(ParticipantClaims.QaPolicy, policy => policy.RequireAuthenticatedUser()
-        .RequireClaim(ParticipantClaims.RoleClaim, nameof(ParticipantRole.Qa), nameof(ParticipantRole.Admin)))
+    .AddPolicy(ParticipantClaims.AdminPolicy, policy => policy.RequireAuthenticatedUser()
+        .RequireClaim(ParticipantClaims.RoleClaim, nameof(ParticipantRole.Admin)))
     // Gilt für jede Seite und jeden Endpunkt ohne eigene Angabe.
     .SetFallbackPolicy(participant);
 
@@ -64,7 +68,18 @@ builder.Services.AddScoped<IDraftModel>(services => services.GetRequiredService<
 });
 builder.Services.AddScoped<DraftService>();
 
-builder.Services.AddRazorPages();
+builder.Services.AddScoped<TriageService>();
+builder.Services.AddScoped<PointService>();
+builder.Services.AddSingleton<IAccountDirectory, AccountDirectory>();
+
+// Schlüssel für Formularschutz und Meldungen bleiben über einen Neustart gültig.
+var keys = builder.Services.AddDataProtection().SetApplicationName("ReleaseScoutArena");
+builder.Services.AddOptions<KeyManagementOptions>().Configure<DatabaseFile>((options, file) =>
+    options.XmlRepository = new FileSystemXmlRepository(new DirectoryInfo(file.FullPath + ".keys"), NullLoggerFactory.Instance));
+if (OperatingSystem.IsWindows())
+    keys.ProtectKeysWithDpapi(protectToLocalMachine: true);
+
+builder.Services.AddRazorPages(options => options.Conventions.AuthorizeFolder("/Admin", ParticipantClaims.AdminPolicy));
 builder.Services.AddHealthChecks().AddDbContextCheck<ScoutDb>();
 
 var app = builder.Build();

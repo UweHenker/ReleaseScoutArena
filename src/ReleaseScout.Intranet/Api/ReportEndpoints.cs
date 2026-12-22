@@ -89,6 +89,7 @@ public static class ReportEndpoints
             ProfileId = package.ProfileId,
             ProfileVersion = package.ProfileVersion,
             ReceivedAtUtc = time.GetUtcNow().UtcDateTime,
+            Quarter = Quarter.Current(time),
             Title = package.Title,
             Preconditions = package.Preconditions,
             Expected = package.Expected,

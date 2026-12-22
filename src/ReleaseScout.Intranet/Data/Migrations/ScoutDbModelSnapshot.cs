@@ -42,6 +42,33 @@ namespace ReleaseScout.Intranet.Data.Migrations
                     b.ToTable("Profiles");
                 });
 
+            modelBuilder.Entity("ReleaseScout.Intranet.Data.Mission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsOpen")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ReleaseBuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Task")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReleaseBuildId");
+
+                    b.ToTable("Missions");
+                });
+
             modelBuilder.Entity("ReleaseScout.Intranet.Data.Participant", b =>
                 {
                     b.Property<int>("Id")
@@ -96,6 +123,9 @@ namespace ReleaseScout.Intranet.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Quarter")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -114,7 +144,39 @@ namespace ReleaseScout.Intranet.Data.Migrations
 
                     b.HasIndex("ReportId");
 
+                    b.HasIndex("ProductId", "Quarter");
+
                     b.ToTable("Points");
+                });
+
+            modelBuilder.Entity("ReleaseScout.Intranet.Data.PointRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ProductId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.ToTable("Rules");
                 });
 
             modelBuilder.Entity("ReleaseScout.Intranet.Data.ReleaseBuild", b =>
@@ -160,6 +222,9 @@ namespace ReleaseScout.Intranet.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("DuplicateOfId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Expected")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -180,21 +245,34 @@ namespace ReleaseScout.Intranet.Data.Migrations
                     b.Property<int>("ProfileVersion")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Quarter")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("ReceivedAtUtc")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("ReleaseBuildId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("WasInterrupted")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DuplicateOfId");
 
                     b.HasIndex("ParticipantId");
 
@@ -203,6 +281,8 @@ namespace ReleaseScout.Intranet.Data.Migrations
                     b.HasIndex("ReleaseBuildId");
 
                     b.HasIndex("ProfileId", "ProfileVersion");
+
+                    b.HasIndex("Quarter", "Status");
 
                     b.ToTable("Reports");
                 });
@@ -231,6 +311,37 @@ namespace ReleaseScout.Intranet.Data.Migrations
                     b.ToTable("ReportEntry");
                 });
 
+            modelBuilder.Entity("ReleaseScout.Intranet.Data.ReportEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("AtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ParticipantId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("ReportId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParticipantId");
+
+                    b.HasIndex("ReportId");
+
+                    b.ToTable("Events");
+                });
+
             modelBuilder.Entity("ReleaseScout.Intranet.Data.ReportImage", b =>
                 {
                     b.Property<Guid>("ReportId")
@@ -246,6 +357,17 @@ namespace ReleaseScout.Intranet.Data.Migrations
                     b.HasKey("ReportId", "EntryId");
 
                     b.ToTable("Images");
+                });
+
+            modelBuilder.Entity("ReleaseScout.Intranet.Data.Mission", b =>
+                {
+                    b.HasOne("ReleaseScout.Intranet.Data.ReleaseBuild", "ReleaseBuild")
+                        .WithMany()
+                        .HasForeignKey("ReleaseBuildId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ReleaseBuild");
                 });
 
             modelBuilder.Entity("ReleaseScout.Intranet.Data.PointEntry", b =>
@@ -274,8 +396,24 @@ namespace ReleaseScout.Intranet.Data.Migrations
                     b.Navigation("Report");
                 });
 
+            modelBuilder.Entity("ReleaseScout.Intranet.Data.PointRule", b =>
+                {
+                    b.HasOne("ReleaseScout.Intranet.Data.Participant", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+                });
+
             modelBuilder.Entity("ReleaseScout.Intranet.Data.Report", b =>
                 {
+                    b.HasOne("ReleaseScout.Intranet.Data.Report", "DuplicateOf")
+                        .WithMany()
+                        .HasForeignKey("DuplicateOfId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ReleaseScout.Intranet.Data.Participant", "Participant")
                         .WithMany()
                         .HasForeignKey("ParticipantId")
@@ -294,6 +432,8 @@ namespace ReleaseScout.Intranet.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("DuplicateOf");
+
                     b.Navigation("Participant");
 
                     b.Navigation("Profile");
@@ -310,6 +450,23 @@ namespace ReleaseScout.Intranet.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ReleaseScout.Intranet.Data.ReportEvent", b =>
+                {
+                    b.HasOne("ReleaseScout.Intranet.Data.Participant", "Participant")
+                        .WithMany()
+                        .HasForeignKey("ParticipantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ReleaseScout.Intranet.Data.Report", null)
+                        .WithMany("Events")
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Participant");
+                });
+
             modelBuilder.Entity("ReleaseScout.Intranet.Data.ReportImage", b =>
                 {
                     b.HasOne("ReleaseScout.Intranet.Data.ReportEntry", null)
@@ -322,6 +479,8 @@ namespace ReleaseScout.Intranet.Data.Migrations
             modelBuilder.Entity("ReleaseScout.Intranet.Data.Report", b =>
                 {
                     b.Navigation("Entries");
+
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("ReleaseScout.Intranet.Data.ReportEntry", b =>

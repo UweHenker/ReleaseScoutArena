@@ -16,7 +16,7 @@ public sealed class ParticipantClaims(ScoutDb db) : IClaimsTransformation
     public const string RoleClaim = "scout:role";
 
     public const string ParticipantPolicy = "Participant";
-    public const string QaPolicy = "Qa";
+    public const string AdminPolicy = "Admin";
 
     public static string Normalize(string account) => account.Trim().ToUpperInvariant();
 
@@ -49,6 +49,9 @@ public static class ParticipantExtensions
 
     public static bool IsQa(this ClaimsPrincipal user) =>
         user.FindFirstValue(ParticipantClaims.RoleClaim) is nameof(ParticipantRole.Qa) or nameof(ParticipantRole.Admin);
+
+    public static bool IsAdmin(this ClaimsPrincipal user) =>
+        user.FindFirstValue(ParticipantClaims.RoleClaim) is nameof(ParticipantRole.Admin);
 
     /// <summary>Support sieht eigene Meldungen, die QS alle.</summary>
     public static IQueryable<Report> VisibleTo(this IQueryable<Report> reports, ClaimsPrincipal user)

@@ -3,15 +3,38 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  @await RenderSectionAsync("Head", required: false)
   <title>@ViewData["Title"] – Release Scout Arena</title>
-  <link rel="stylesheet" href="~/site.css" />
+  <link rel="stylesheet" href="~/site.css" asp-append-version="true" />
 </head>
 <body>
   <header>
-    <a href="/">Release Scout Arena</a>
+    <nav aria-label="Hauptnavigation">
+      <a asp-page="/Index">Meldungen</a>
+      <a asp-page="/Ranking">Rangliste</a>
+      <a asp-page="/Missions">Missionen</a>
+      @if (User.IsAdmin())
+      {
+        <a asp-page="/Admin/Participants">Teilnehmer</a>
+        <a asp-page="/Admin/Releases">Releases</a>
+        <a asp-page="/Admin/Missions">Missionen pflegen</a>
+        <a asp-page="/Admin/Points">Punkte</a>
+      }
+    </nav>
     <span class="muted">@User.FindFirstValue(ParticipantClaims.NameClaim)</span>
   </header>
   <main>
+    @if ((object?)ViewData.Model is ScoutPage current)
+    {
+      @if (current.Problem is not null)
+      {
+        <p class="problem" role="alert">@current.Problem</p>
+      }
+      @if (current.Message is not null)
+      {
+        <p class="message" role="status">@current.Message</p>
+      }
+    }
     @RenderBody()
   </main>
 </body>

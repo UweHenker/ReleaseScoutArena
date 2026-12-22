@@ -1,0 +1,12 @@
+@model ReleaseScout.Intranet.Pages.Admin.MissionForm
+<label>Titel <input name="title" value="@Model.Mission?.Title" maxlength="200" required /></label>
+<label>Build
+  <select name="releaseId" required>
+    @foreach (var release in Model.Releases)
+    {
+      <option value="@release.Id" selected="@(Model.Mission?.ReleaseBuildId == release.Id)">@release.ProductId · @release.Name · Build @release.Build</option>
+    }
+  </select>
+</label>
+<label>Auftrag <textarea name="task" rows="5" maxlength="4000" required>@Model.Mission?.Task</textarea></label>
+<label class="check"><input type="checkbox" name="isOpen" value="true" checked="@(Model.Mission?.IsOpen ?? true)" /> offen</label>

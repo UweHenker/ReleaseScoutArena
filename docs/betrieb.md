@@ -35,7 +35,7 @@ Browser sprechen ausschließlich mit ihm.
    ```
 
    ```powershell
-   .\ReleaseScout.Intranet.exe release open SCOUT-TESTAPP 26.1 0.2.0.0
+   .\ReleaseScout.Intranet.exe release open SCOUT-TESTAPP 26.1 0.3.0.0
    ```
 
 5. Dienst anlegen. Für Kerberos braucht das Dienstkonto einen SPN `HTTP/scout.firma.example`, sonst nutzt Windows NTLM.
@@ -50,6 +50,9 @@ Browser sprechen ausschließlich mit ihm.
    reg add HKLM\SOFTWARE\ReleaseScoutArena /v ServerUrl /d https://scout.firma.example
    ```
 
+Das erste Admin-Konto entsteht mit `participant set … admin …`. Weitere Teilnehmer und Releases lassen sich danach im Browser
+pflegen, die Freigabe eines Profils bleibt ein Befehl auf dem Server.
+
 Alle Befehle zeigt `ReleaseScout.Intranet.exe hilfe`.
 
 ## Rollen
@@ -57,8 +60,8 @@ Alle Befehle zeigt `ReleaseScout.Intranet.exe hilfe`.
 | Rolle | Rechte |
 |---|---|
 | `support` | Meldungen einreichen, eigene Meldungen sehen |
-| `qa` | alle Meldungen sehen |
-| `admin` | wie `qa`, Grundlage für die Admin-Konsole (RS-08) |
+| `qa` | alle Meldungen sehen und entscheiden |
+| `admin` | wie `qa`, dazu Teilnehmer, Releases, Missionen und Punkte verwalten |
 
 Jede Anfrage prüft das Konto neu. Eine Deaktivierung wirkt sofort. Fremde Meldungen beantwortet der Dienst wie nicht vorhandene.
 
@@ -76,6 +79,9 @@ Zum Wiederherstellen den Dienst beenden. Der bisherige Stand bleibt neben der Da
 ```powershell
 .\ReleaseScout.Intranet.exe restore D:\Sicherung\scout-2026-12-22.db
 ```
+
+Neben der Datenbank liegt der Ordner `scout.db.keys` mit den Schlüsseln für den Formularschutz. Er ist an den Server gebunden und
+muss nicht gesichert werden, der Dienst legt ihn bei Bedarf neu an.
 
 Vorschlag für den Pilot: täglich über die Aufgabenplanung sichern und das Ergebnis auf ein anderes System kopieren. Vor jedem
 Programmupdate sichern, denn der Dienst aktualisiert das Datenbankschema beim Start.

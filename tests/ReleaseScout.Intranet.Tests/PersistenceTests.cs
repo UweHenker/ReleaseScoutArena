@@ -1,5 +1,7 @@
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using ReleaseScout.Core;
 
 namespace ReleaseScout.Intranet.Tests;
@@ -24,6 +26,7 @@ public sealed class PersistenceTests : IDisposable
                 ParticipantId = report.ParticipantId,
                 CreatedById = db.Participants.Single(p => p.DisplayName == "Quinn").Id,
                 ProductId = "SCOUT-TESTAPP",
+                Quarter = report.Quarter,
                 ReportId = report.Id,
                 Points = 10,
                 Reason = "Bestätigt",
@@ -61,6 +64,25 @@ public sealed class PersistenceTests : IDisposable
             Assert.Equal(3, db.Participants.Count());
             Assert.Single(db.Reports);
         }
+    }
+
+    [Fact]
+    public async Task Aktualisierung_aus_0_2_ordnet_bestehende_Meldungen_ein()
+    {
+        var package = ScoutServer.Package();
+        await Submit(package);
+        server.Stop();
+        using (var db = server.Db())
+        {
+            // Zurück auf das Schema von 0.2.0, mit Eingang im dritten Quartal.
+            db.Database.ExecuteSqlRaw("UPDATE Reports SET ReceivedAtUtc = '2026-08-15 10:00:00'");
+            db.GetService<IMigrator>().Migrate("Initial");
+        }
+
+        var list = await server.Client(ScoutServer.Qa).GetStringAsync("/?quarter=20263&status=Open");
+        Assert.Contains(package.Title, list);
+        var image = await server.Client(ScoutServer.Qa).GetByteArrayAsync($"/api/reports/{package.SubmissionId}/images/{package.Steps[0].Id}");
+        Assert.Equal(ScoutServer.Png, image);
     }
 
     [Fact]

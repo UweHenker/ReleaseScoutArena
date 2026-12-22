@@ -10,15 +10,27 @@
   <p><strong>Die Aufnahme war unterbrochen.</strong> Schritte können fehlen.</p>
 }
 <dl>
+  <dt>Status</dt><dd><strong>@report.Status.Text()</strong></dd>
   <dt>Anwendung</dt><dd>@report.Profile!.ApplicationName</dd>
   <dt>Testumgebung</dt><dd>@report.Profile.Environment</dd>
   <dt>Release</dt><dd>@report.ReleaseBuild!.Name</dd>
   <dt>Build</dt><dd>@report.ReleaseBuild.Build</dd>
   <dt>Gemeldet von</dt><dd>@report.Participant!.DisplayName</dd>
-  <dt>Eingang</dt><dd>@report.ReceivedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+  <dt>Eingang</dt><dd>@report.ReceivedAtUtc.Local()</dd>
   <dt>Profil</dt><dd>@report.ProfileId, Version @report.ProfileVersion</dd>
   <dt>Meldungs-ID</dt><dd>@report.Id</dd>
 </dl>
+@if (report.DuplicateOf is { } main)
+{
+  @if (User.IsQa())
+  {
+    <p>Hauptfund: <a asp-page="/Reports/Detail" asp-route-id="@main.Id">@main.Title</a></p>
+  }
+  else
+  {
+    <p>Dieser Fund war bereits gemeldet. Dafür gibt es keine Punkte.</p>
+  }
+}
 <h2>Voraussetzungen</h2>
 <p class="text">@(report.Preconditions ?? "Keine Angabe")</p>
 <h2>Schritte</h2>
@@ -42,4 +54,94 @@
 {
   <h2>Offene Fragen</h2>
   <p class="text">@report.OpenQuestions</p>
+}
+<h2>Verlauf</h2>
+@if (report.Events.Count == 0)
+{
+  <p>Noch keine Entscheidung oder Rückfrage.</p>
+}
+@foreach (var entry in report.Events)
+{
+  <p>
+    <strong>@entry.Kind.Text()</strong> <span class="muted">@entry.AtUtc.Local() · @entry.Participant!.DisplayName</span>
+    @if (entry.Text is not null)
+    {
+      <br /><span class="text">@entry.Text</span>
+    }
+  </p>
+}
+@if (Model.Bookings.Count > 0)
+{
+  <h3>Punkte zu dieser Meldung</h3>
+  <ul>
+    @foreach (var booking in Model.Bookings)
+    {
+      <li><strong>@booking.Points.Signed()</strong> <span class="text">@booking.Reason</span> <span class="muted">@booking.CreatedAtUtc.Local()</span></li>
+    }
+  </ul>
+}
+@if (Model.CanAnswer)
+{
+  <h2>Rückfrage beantworten</h2>
+  <form method="post" asp-page-handler="Answer">
+    <partial name="_Operation" model="report.Version" />
+    <label>Antwort <textarea name="text" rows="4" maxlength="4000" required></textarea></label>
+    <button>Antwort senden</button>
+  </form>
+}
+@if (User.IsQa() && report.Status is (ReportStatus.Open or ReportStatus.Question))
+{
+  <h2>Entscheidung</h2>
+  <div class="decisions">
+    <form method="post" asp-page-handler="Confirm">
+      <partial name="_Operation" model="report.Version" />
+      <h3>Bestätigen</h3>
+      <p>Der Fund ist nachgestellt. Es folgt die Gutschrift nach Regel.</p>
+      <label>Bemerkung (optional) <textarea name="text" rows="2" maxlength="4000"></textarea></label>
+      <button>Fund bestätigen</button>
+    </form>
+    <form method="post" asp-page-handler="Question">
+      <partial name="_Operation" model="report.Version" />
+      <h3>Rückfrage</h3>
+      <label>Frage an @report.Participant.DisplayName <textarea name="text" rows="3" maxlength="4000" required></textarea></label>
+      <button>Rückfrage stellen</button>
+    </form>
+    <form method="post" asp-page-handler="Duplicate">
+      <partial name="_Operation" model="report.Version" />
+      <h3>Duplikat</h3>
+      @if (Model.MainCandidates.Count == 0)
+      {
+        <p>Es gibt keinen möglichen Hauptfund.</p>
+      }
+      else
+      {
+        <label>Hauptfund
+          <select name="mainId" required>
+            <option value="">Bitte wählen</option>
+            @foreach (var candidate in Model.MainCandidates)
+            {
+              <option value="@candidate.Id">@candidate.ReceivedAtUtc.Local() · @candidate.Title (@candidate.Status.Text())</option>
+            }
+          </select>
+        </label>
+        <button>Als Duplikat verknüpfen</button>
+      }
+    </form>
+    <form method="post" asp-page-handler="Reject">
+      <partial name="_Operation" model="report.Version" />
+      <h3>Verwerfen</h3>
+      <label>Grund <textarea name="text" rows="3" maxlength="4000" required></textarea></label>
+      <button>Fund verwerfen</button>
+    </form>
+  </div>
+}
+else if (User.IsQa())
+{
+  <h2>Entscheidung zurücknehmen</h2>
+  <form method="post" asp-page-handler="Revoke">
+    <partial name="_Operation" model="report.Version" />
+    <p>Die Meldung ist danach wieder offen. Eine Gutschrift wird durch eine Gegenbuchung ausgeglichen.</p>
+    <label>Grund <textarea name="text" rows="3" maxlength="400" required></textarea></label>
+    <button>Entscheidung zurücknehmen</button>
+  </form>
 }

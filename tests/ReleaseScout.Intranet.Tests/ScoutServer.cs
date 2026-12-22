@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ReleaseScout.Core;
@@ -70,15 +71,37 @@ public sealed class ScoutServer : IDisposable
 
     public void Stop()
     {
-        factory?.Dispose();
-        factory = null;
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        var file = new DatabaseFile(DatabasePath);
+        if (factory is not null)
+        {
+            factory.Dispose();
+            factory = null;
+            // Dispose wartet nicht auf das Ende von Main, erst dort gibt der Dienst seine Sperre frei.
+            Assert.True(SpinWait.SpinUntil(() => IsReleased(file), TimeSpan.FromSeconds(10)), "Der Dienst gibt die Datenbank nicht frei.");
+        }
+
+        // Nur die eigenen Verbindungen, andere Tests laufen gleichzeitig.
+        using var connection = new SqliteConnection(file.ConnectionString);
+        SqliteConnection.ClearPool(connection);
     }
 
     public void Dispose()
     {
         Stop();
         Directory.Delete(directory, recursive: true);
+    }
+
+    private static bool IsReleased(DatabaseFile file)
+    {
+        try
+        {
+            file.Lock().Dispose();
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
     }
 
     public static ReportPackage Package(Guid? id = null) => new()

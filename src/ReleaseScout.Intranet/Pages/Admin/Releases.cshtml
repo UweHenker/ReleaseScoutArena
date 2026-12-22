@@ -1,0 +1,40 @@
+@page "/admin/releases"
+@model ReleaseScout.Intranet.Pages.Admin.ReleasesModel
+@{ ViewData["Title"] = "Releases"; }
+<h1>Releases</h1>
+<h2>Build anlegen</h2>
+<form method="post" asp-page-handler="Add" class="fields">
+  <label>Anwendung
+    <select name="product" required>
+      @foreach (var item in Model.Products)
+      {
+        <option value="@item.Value">@item.Text</option>
+      }
+    </select>
+  </label>
+  <label>Release <input name="name" maxlength="200" required /></label>
+  <label>Build <input name="build" maxlength="200" required /></label>
+  <button>Anlegen</button>
+</form>
+<h2>Vorhandene Builds</h2>
+<div class="table">
+  <table>
+    <thead><tr><th>Anwendung</th><th>Release</th><th>Build</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      @foreach (var release in Model.Releases)
+      {
+        <tr>
+          <td>@release.ProductId</td><td>@release.Name</td><td>@release.Build</td><td>@(release.IsOpen ? "Offen" : "Geschlossen")</td>
+          <td>
+            <form method="post" asp-page-handler="Toggle">
+              <input type="hidden" name="id" value="@release.Id" />
+              <input type="hidden" name="open" value="@(release.IsOpen ? "false" : "true")" />
+              <button aria-label="@release.Name Build @release.Build @(release.IsOpen ? "schließen" : "öffnen")">@(release.IsOpen ? "Schließen" : "Öffnen")</button>
+            </form>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<p class="muted">Für einen geschlossenen Build nimmt der Dienst keine neuen Meldungen an.</p>
