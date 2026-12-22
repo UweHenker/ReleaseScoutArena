@@ -82,7 +82,7 @@ public sealed class RecorderTests : IDisposable
 
         using var recorder = StartRecorder(profile: 1);
         var ui = recorder.Window;
-        ui.WaitForText("RecoveryText", "nicht abgeschlossen");
+        ui.WaitForText("RecoveryText", "Nicht abgeschlossene Aufnahmen: 1");
         KeepWindow("rekorder-wiederaufnahme", recorder);
         ui.SelectItem("SessionList", 0);
         ui.Click("OpenButton");

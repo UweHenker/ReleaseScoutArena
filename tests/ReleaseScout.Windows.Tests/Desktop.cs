@@ -36,6 +36,9 @@ internal sealed class App : IDisposable
             return Process.MainWindowHandle == 0 ? null : AutomationElement.FromHandle(Process.MainWindowHandle);
         }, $"Hauptfenster von {name}");
         Handle = Window.Current.NativeWindowHandle;
+        // Das Fenster existiert kurz bevor sein Inhalt gezeichnet ist.
+        Process.WaitForInputIdle(10_000);
+        Thread.Sleep(500);
     }
 
     public Process Process { get; }

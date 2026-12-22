@@ -65,7 +65,7 @@ public partial class MainWindow
         var open = stored.Count(s => !s.InUse && s.Document is not { Status: SessionStatus.Completed });
         RecoveryText.Text = open == 0
             ? ""
-            : $"{open} Aufnahme(n) wurden nicht abgeschlossen. Zum Fortsetzen öffnen oder verwerfen.";
+            : $"Nicht abgeschlossene Aufnahmen: {open}. Zum Fortsetzen öffnen oder verwerfen.";
         OnSessionSelected(this, null);
         RefreshWindows();
     }
@@ -312,7 +312,7 @@ public partial class MainWindow
 
     private void InterruptFromSystem(string reason)
     {
-        string? problem = null;
+        var message = $"{reason} „Fortsetzen“ nimmt die Aufnahme wieder auf.";
         try
         {
             // Sofort anhalten, nicht erst wenn die Oberfläche wieder an der Reihe ist.
@@ -320,14 +320,14 @@ public partial class MainWindow
         }
         catch (Exception ex) when (IsExpected(ex))
         {
-            problem = ex.Message;
+            message = ex.Message;
         }
 
         Dispatcher.BeginInvoke(() =>
         {
             RefreshSession();
-            if (problem is not null)
-                MessageText.Text = problem;
+            if (session?.Document.Status == SessionStatus.Interrupted)
+                MessageText.Text = message;
         });
     }
 

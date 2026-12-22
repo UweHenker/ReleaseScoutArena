@@ -17,11 +17,11 @@ internal sealed record SessionItem(StoredSession Session, string Label)
         if (session.Document is not { } document)
             return new(session, $"Nicht lesbar ({session.Id})");
 
-        var notes = new List<string> { $"{document.Entries.Count} Einträge" };
+        var notes = new List<string> { $"Einträge: {document.Entries.Count}" };
         if (document.Interruptions.Count > 0)
             notes.Add($"{document.Interruptions.Count}× unterbrochen");
         if (session.MissingImages > 0)
-            notes.Add($"{session.MissingImages} Bilder fehlen");
+            notes.Add($"fehlende Bilder: {session.MissingImages}");
         var state = document.Status == SessionStatus.Completed ? "Abgeschlossen" : "Unvollständig";
         return new(session,
             $"{state} · {document.StartedAt.ToLocalTime():dd.MM.yyyy HH:mm} · {document.ApplicationName} · {string.Join(", ", notes)}");
