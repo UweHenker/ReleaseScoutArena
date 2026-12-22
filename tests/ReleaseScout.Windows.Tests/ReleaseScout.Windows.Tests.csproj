@@ -6,5 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/ReleaseScout.Recorder/ReleaseScout.Recorder.csproj" />
     <ProjectReference Include="../../src/ReleaseScout.TestApp/ReleaseScout.TestApp.csproj" />
+    <!-- Nur für die Baureihenfolge: Der Dienst wird als eigener Prozess gestartet. -->
+    <ProjectReference Include="../../src/ReleaseScout.Intranet/ReleaseScout.Intranet.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 </Project>

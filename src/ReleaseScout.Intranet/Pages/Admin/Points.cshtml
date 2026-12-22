@@ -1,0 +1,85 @@
+@page "/admin/punkte"
+@model ReleaseScout.Intranet.Pages.Admin.PointsModel
+@{ ViewData["Title"] = "Punkte"; }
+<h1>Punkte</h1>
+<form method="get" class="fields">
+  <partial name="_Filter" model="Model" />
+  <button>Anzeigen</button>
+</form>
+@if (Model.Product is null)
+{
+  <p>Es ist noch keine Anwendung freigegeben.</p>
+  return;
+}
+<h2>Regelwert</h2>
+<p>Ein bestätigter Hauptfund bringt zurzeit <strong>@Model.CurrentRule Punkte</strong>. Ein neuer Wert gilt ab der nächsten Bestätigung.</p>
+<form method="post" asp-page-handler="Rule" class="fields">
+  <input type="hidden" name="product" value="@Model.Product" />
+  <input type="hidden" name="quarter" value="@Model.Quarter.Key" />
+  <label>Punkte <input type="number" name="amount" min="1" max="@PointService.MaxPoints" value="@Model.CurrentRule" required /></label>
+  <label>Grund <input name="reason" maxlength="@PointService.MaxReasonLength" required /></label>
+  <button>Regelwert ändern</button>
+</form>
+@if (Model.Rules.Count > 0)
+{
+  <details>
+    <summary>Bisherige Regelwerte</summary>
+    <ul>
+      @foreach (var rule in Model.Rules)
+      {
+        <li>@rule.Points Punkte ab @rule.CreatedAtUtc.Local() · @rule.CreatedBy!.DisplayName · <span class="text">@rule.Reason</span></li>
+      }
+    </ul>
+  </details>
+}
+<h2>Korrektur für das @Model.Quarter</h2>
+<form method="post" asp-page-handler="Correct" class="fields">
+  <input type="hidden" name="operationId" value="@Guid.NewGuid()" />
+  <input type="hidden" name="product" value="@Model.Product" />
+  <input type="hidden" name="quarter" value="@Model.Quarter.Key" />
+  <label>Teilnehmer
+    <select name="participantId" required>
+      <option value="">Bitte wählen</option>
+      @foreach (var participant in Model.Participants)
+      {
+        <option value="@participant.Id">@participant.DisplayName</option>
+      }
+    </select>
+  </label>
+  <label>Punkte (minus für Abbuchung) <input type="number" name="amount" min="-@PointService.MaxPoints" max="@PointService.MaxPoints" required /></label>
+  <label>Grund <input name="reason" maxlength="@PointService.MaxReasonLength" required /></label>
+  <button>Buchen</button>
+</form>
+<h2>Buchungsverlauf</h2>
+@if (Model.Ledger.Count == 0)
+{
+  <p>Keine Buchungen für diese Auswahl.</p>
+}
+else
+{
+  <div class="table">
+    <table>
+      <thead><tr><th>Zeitpunkt</th><th>Teilnehmer</th><th class="number">Buchung</th><th class="number">Alt</th><th class="number">Neu</th><th>Grund</th><th>Urheber</th></tr></thead>
+      <tbody>
+        @foreach (var row in Model.Ledger)
+        {
+          <tr>
+            <td>@row.Entry.CreatedAtUtc.Local()</td>
+            <td>@row.Entry.Participant!.DisplayName</td>
+            <td class="number">@row.Entry.Points.Signed()</td>
+            <td class="number">@row.Before</td>
+            <td class="number">@row.After</td>
+            <td>
+              <span class="text">@row.Entry.Reason</span>
+              @if (row.Entry.ReportId is { } id)
+              {
+                <a asp-page="/Reports/Detail" asp-route-id="@id">Meldung</a>
+              }
+            </td>
+            <td>@row.Entry.CreatedBy!.DisplayName</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

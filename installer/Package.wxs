@@ -18,14 +18,14 @@
         <Exclude Files="!(bindpath.app)**.pdb" />
       </Files>
       <Component Directory="INSTALLFOLDER">
-        <File Id="RecorderExe" Source="!(bindpath.app)ReleaseScout.Recorder.exe" KeyPath="yes">
+        <File Id="RecorderExe" Name="ReleaseScout.Recorder.exe" Source="!(bindpath.app)ReleaseScout.Recorder.exe" KeyPath="yes">
           <Shortcut Id="RecorderShortcut" Directory="MenuFolder" Name="Release Scout Rekorder"
                     WorkingDirectory="INSTALLFOLDER" Advertise="yes" />
         </File>
         <RemoveFolder Id="RemoveMenuFolder" Directory="MenuFolder" On="uninstall" />
       </Component>
       <Component Directory="INSTALLFOLDER">
-        <File Id="TestAppExe" Source="!(bindpath.app)ReleaseScout.TestApp.exe" KeyPath="yes">
+        <File Id="TestAppExe" Name="ReleaseScout.TestApp.exe" Source="!(bindpath.app)ReleaseScout.TestApp.exe" KeyPath="yes">
           <Shortcut Id="TestAppShortcut" Directory="MenuFolder" Name="Scout Test-App"
                     WorkingDirectory="INSTALLFOLDER" Advertise="yes" />
         </File>

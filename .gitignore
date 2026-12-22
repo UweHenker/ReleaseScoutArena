@@ -31,5 +31,7 @@ logs/
 sessions/
 probe-results/
 *.db
+*.db.keys/
+*.db.lock
 *.sqlite*
 *.bak

@@ -1,0 +1,25 @@
+@model ScoutPage
+<label>Anwendung
+  <select name="product">
+    @if (ViewData["All"] is true)
+    {
+      <option value="">Alle</option>
+    }
+    @foreach (var item in Model.Products)
+    {
+      <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+    }
+  </select>
+</label>
+<label>Quartal
+  <select name="quarter">
+    @if (ViewData["All"] is true)
+    {
+      <option value="">Alle</option>
+    }
+    @foreach (var item in Model.Quarters)
+    {
+      <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+    }
+  </select>
+</label>

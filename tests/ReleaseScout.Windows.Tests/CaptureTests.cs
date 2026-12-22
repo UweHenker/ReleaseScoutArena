@@ -80,10 +80,11 @@ public sealed class CaptureTests
         using var probe = new AutomationProbe(app.Handle);
 
         app.Window.Click("EditButton");
+        // Windows meldet verzögert. Ein schon geschlossener Dialog lässt sich nicht mehr zuordnen.
+        Desktop.WaitUntil(() => probe.Observations.Any(o => o.Event.Contains("WindowOpened")), "Ereignis Dialog");
         app.Window.Click("SaveButton");
 
         Desktop.WaitUntil(() => probe.Observations.Any(o => o.AutomationId == "EditButton"), "Ereignis EditButton");
-        Desktop.WaitUntil(() => probe.Observations.Any(o => o.Event.Contains("WindowOpened")), "Ereignis Dialog");
     }
 
     [Fact]

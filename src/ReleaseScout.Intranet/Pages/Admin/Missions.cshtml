@@ -1,0 +1,32 @@
+@page "/admin/missionen"
+@using ReleaseScout.Intranet.Pages.Admin
+@model ReleaseScout.Intranet.Pages.Admin.MissionsModel
+@{ ViewData["Title"] = "Missionen pflegen"; }
+<h1>Missionen pflegen</h1>
+<h2>Neue Mission</h2>
+@if (Model.Releases.Count == 0)
+{
+  <p>Bitte zuerst einen <a asp-page="/Admin/Releases">Build anlegen</a>.</p>
+}
+else
+{
+  <form method="post" asp-page-handler="Save">
+    <partial name="_Mission" model="new MissionForm(null, Model.Releases)" />
+    <button>Anlegen</button>
+  </form>
+}
+@if (Model.Missions.Count > 0)
+{
+  <h2>Vorhandene Missionen</h2>
+}
+@foreach (var mission in Model.Missions)
+{
+  <details>
+    <summary>@mission.Title <span class="muted">(@(mission.IsOpen ? "offen" : "geschlossen"))</span></summary>
+    <form method="post" asp-page-handler="Save">
+      <input type="hidden" name="id" value="@mission.Id" />
+      <partial name="_Mission" model="new MissionForm(mission, Model.Releases)" />
+      <button>Speichern</button>
+    </form>
+  </details>
+}

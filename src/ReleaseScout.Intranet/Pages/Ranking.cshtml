@@ -1,0 +1,33 @@
+@page "/rangliste"
+@model RankingModel
+@{ ViewData["Title"] = "Rangliste"; }
+@section Head {
+  <meta http-equiv="refresh" content="@RankingModel.RefreshSeconds" />
+}
+<h1>Rangliste @Model.ApplicationName</h1>
+<form method="get" class="fields">
+  <partial name="_Filter" model="Model" />
+  <button>Anzeigen</button>
+</form>
+<p class="muted">@Model.Quarter · Stand @Model.UpdatedAt.ToString("dd.MM.yyyy HH:mm:ss") · aktualisiert sich alle @RankingModel.RefreshSeconds Sekunden</p>
+<p>
+  <span class="count">Offene Meldungen: <strong>@Model.OpenReports</strong></span>
+  <span class="count">Bestätigte Meldungen: <strong>@Model.ConfirmedReports</strong></span>
+</p>
+@if (Model.Rows.Count == 0)
+{
+  <p>Für diese Auswahl gibt es noch keine Teilnehmer.</p>
+}
+else
+{
+  <table class="ranking">
+    <thead><tr><th>Rang</th><th>Name</th><th class="number">Punkte</th></tr></thead>
+    <tbody>
+      @foreach (var row in Model.Rows)
+      {
+        <tr><td>@row.Rank</td><td>@row.DisplayName</td><td class="number">@row.Points</td></tr>
+      }
+    </tbody>
+  </table>
+  <p class="muted">Bei gleicher Punktzahl gilt derselbe Rang. Maßgeblich ist das Quartal, in dem ein Fund gemeldet wurde.</p>
+}

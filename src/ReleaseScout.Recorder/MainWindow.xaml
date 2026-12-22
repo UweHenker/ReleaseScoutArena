@@ -44,6 +44,7 @@
             <Button x:Name="ResumeButton" Content="_Fortsetzen" Click="OnResume" />
             <Button x:Name="StopButton" Content="S_topp" Click="OnStop" />
             <Button x:Name="BackButton" Content="_Zur Übersicht" Click="OnBack" />
+            <Button x:Name="ReportButton" Content="_Meldung vorbereiten" Click="OnReport" />
           </StackPanel>
           <StackPanel x:Name="WindowPanel">
             <Label x:Name="WindowLabel" Target="{Binding ElementName=RebindBox}" />

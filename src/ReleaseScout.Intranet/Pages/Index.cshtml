@@ -1,15 +1,55 @@
 @page
-<!DOCTYPE html>
-<html lang="de">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Release Scout Arena</title>
-</head>
-<body>
-  <main>
-    <h1>Release Scout Arena</h1>
-    <p>Der Intranet-Dienst läuft. Meldungen und Rangliste sind noch nicht verfügbar.</p>
-  </main>
-</body>
-</html>
+@model IndexModel
+@{ ViewData["Title"] = User.IsQa() ? "Eingegangene Meldungen" : "Meine Meldungen"; ViewData["All"] = true; }
+<h1>@ViewData["Title"]</h1>
+<form method="get" class="fields">
+  <partial name="_Filter" model="Model" />
+  <label>Status
+    <select name="status">
+      <option value="">Alle</option>
+      @foreach (var status in Enum.GetValues<ReportStatus>())
+      {
+        <option value="@status" selected="@(Model.Status == status)">@status.Text()</option>
+      }
+    </select>
+  </label>
+  <button>Anzeigen</button>
+</form>
+<p>
+  @foreach (var status in Enum.GetValues<ReportStatus>())
+  {
+    <span class="count">@status.Text(): <strong>@Model.Counts.GetValueOrDefault(status)</strong></span>
+  }
+</p>
+@if (Model.Reports.Count == 0)
+{
+  <p>Keine Meldungen für diese Auswahl.</p>
+}
+else
+{
+  <div class="table">
+    <table>
+      <thead>
+        <tr><th>Eingang</th><th>Titel</th><th>Status</th><th>Anwendung</th><th>Release</th><th>Build</th><th>Gemeldet von</th></tr>
+      </thead>
+      <tbody>
+        @foreach (var report in Model.Reports)
+        {
+          <tr>
+            <td>@report.ReceivedAtUtc.Local()</td>
+            <td><a asp-page="/Reports/Detail" asp-route-id="@report.Id">@report.Title</a></td>
+            <td>@report.Status.Text()</td>
+            <td>@report.Profile!.ApplicationName</td>
+            <td>@report.ReleaseBuild!.Name</td>
+            <td>@report.ReleaseBuild.Build</td>
+            <td>@report.Participant!.DisplayName</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (Model.Reports.Count == IndexModel.Limit)
+  {
+    <p class="muted">Angezeigt werden die neuesten @IndexModel.Limit Meldungen.</p>
+  }
+}

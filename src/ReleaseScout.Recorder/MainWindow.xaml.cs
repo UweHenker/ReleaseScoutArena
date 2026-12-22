@@ -65,7 +65,7 @@ public partial class MainWindow
         var open = stored.Count(s => !s.InUse && s.Document is not { Status: SessionStatus.Completed });
         RecoveryText.Text = open == 0
             ? ""
-            : $"{open} Aufnahme(n) wurden nicht abgeschlossen. Zum Fortsetzen öffnen oder verwerfen.";
+            : $"Nicht abgeschlossene Aufnahmen: {open}. Zum Fortsetzen öffnen oder verwerfen.";
         OnSessionSelected(this, null);
         RefreshWindows();
     }
@@ -177,6 +177,7 @@ public partial class MainWindow
         ResumeButton.IsEnabled = document.Status is SessionStatus.Paused or SessionStatus.Interrupted;
         StopButton.IsEnabled = document.Status != SessionStatus.Completed;
         BackButton.IsEnabled = !recording && !capturing;
+        ReportButton.IsEnabled = document.Status == SessionStatus.Completed && document.Entries.Count > 0;
         EntryPanel.IsEnabled = recording && !capturing;
         ImageCheck.IsEnabled = session.HasWindow;
         WindowPanel.Visibility = document.Status != SessionStatus.Completed && SessionProfile?.Capture.Enabled == true
@@ -201,7 +202,7 @@ public partial class MainWindow
     private void OnResume(object sender, RoutedEventArgs e) => Change(s => s.Resume(), "Die Aufnahme läuft wieder.");
 
     private void OnStop(object sender, RoutedEventArgs e) =>
-        Change(s => s.Stop(), "Die Aufnahme ist abgeschlossen und lokal gespeichert.");
+        Change(s => s.Stop(), "Die Aufnahme ist abgeschlossen und lokal gespeichert. Sie können jetzt die Meldung vorbereiten.");
 
     private void OnRebindOpened(object? sender, EventArgs e)
     {
@@ -272,6 +273,14 @@ public partial class MainWindow
         RefreshEntries();
     }
 
+    private void OnReport(object sender, RoutedEventArgs e) => Try(() =>
+    {
+        new ReportWindow(session!, store) { Owner = this }.ShowDialog();
+        MessageText.Text = session!.OpenReport().SubmittedAt is { } at
+            ? $"Die Meldung wurde am {at.ToLocalTime():dd.MM.yyyy HH:mm} eingereicht."
+            : "Der Meldungsentwurf ist lokal gespeichert.";
+    });
+
     private void OnBack(object sender, RoutedEventArgs e)
     {
         MessageText.Text = "";
@@ -312,7 +321,7 @@ public partial class MainWindow
 
     private void InterruptFromSystem(string reason)
     {
-        string? problem = null;
+        var message = $"{reason} „Fortsetzen“ nimmt die Aufnahme wieder auf.";
         try
         {
             // Sofort anhalten, nicht erst wenn die Oberfläche wieder an der Reihe ist.
@@ -320,14 +329,14 @@ public partial class MainWindow
         }
         catch (Exception ex) when (IsExpected(ex))
         {
-            problem = ex.Message;
+            message = ex.Message;
         }
 
         Dispatcher.BeginInvoke(() =>
         {
             RefreshSession();
-            if (problem is not null)
-                MessageText.Text = problem;
+            if (session?.Document.Status == SessionStatus.Interrupted)
+                MessageText.Text = message;
         });
     }
 
