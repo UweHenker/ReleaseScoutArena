@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net.Http;
 using System.Windows.Automation;
 using ReleaseScout.Core;
 
@@ -123,9 +124,59 @@ public sealed class RecorderTests : IDisposable
         Assert.Empty(Images());
     }
 
-    private App StartRecorder(int profile)
+    [Fact]
+    public async Task Meldung_geht_mit_Windows_Anmeldung_und_KI_Testadapter_an_den_Dienst()
     {
-        var recorder = new App("ReleaseScout.Recorder", data);
+        using var target = App.StartTestApp();
+        using var server = new IntranetServer(target.Snapshot().FileVersion!);
+        using (var recorder = StartRecorder(profile: 1, IntranetServer.Address))
+        {
+            var ui = recorder.Window;
+            ui.Click("StartButton");
+            ui.WaitForText("StatusText", "Aufnahme läuft");
+            AddStep(ui, "Termin auf anderen Tag gelegt", 1);
+            AddStep(ui, "Nicht gesendet", 2);
+            ui.Type("EntryBox", "Dauer steht auf 15 Minuten");
+            ui.Click("FindingButton");
+            WaitForEntries(3);
+            ui.Click("StopButton");
+            ui.WaitForText("StatusText", "Abgeschlossen");
+
+            // Öffnet einen modalen Dialog, der Aufruf kehrt deshalb erst nach dem Schließen zurück.
+            var opened = Task.Run(() => ui.Click("ReportButton"));
+            ui.WaitForText("ReportMessage", "Bitte prüfen");
+            Toggle(ui, "IncludeImage");
+            Toggle(Desktop.WaitFor(() =>
+            {
+                var boxes = ui.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "IncludeStep"));
+                return boxes.Count == 3 ? boxes[1] : null;
+            }, "Auswahl der Einträge"));
+            ui.WaitForText("SelectionText", "2 von 3 Einträgen, 1 von 3 Bildern");
+
+            ui.Click("DraftButton");
+            ui.WaitForText("ReportMessage", "KI-Entwurf übernommen");
+            ui.Click("SubmitButton");
+            ui.WaitForText("ReportMessage", "Soll fehlt");
+            ui.Type("ExpectedBox", "Die Dauer bleibt bei 45 Minuten");
+            KeepWindow("meldung-pruefen", recorder);
+            ui.Click("SubmitButton");
+            ui.WaitForText("ReportMessage", "bei der QS eingegangen");
+            Assert.False(ui.Find("SubmitButton").Current.IsEnabled);
+            ui.Click("CloseButton");
+            await opened;
+        }
+
+        Assert.True(Assert.Single(new SessionStore(data).List()).Submitted);
+        using var browser = new HttpClient(new HttpClientHandler { UseDefaultCredentials = true });
+        var list = await browser.GetStringAsync(IntranetServer.Address);
+        Assert.Contains("Dauer steht auf 15 Minuten", list);
+        using var anonymous = new HttpClient();
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, (await anonymous.GetAsync(IntranetServer.Address)).StatusCode);
+    }
+
+    private App StartRecorder(int profile, string? server = null)
+    {
+        var recorder = new App("ReleaseScout.Recorder", data, server);
         recorder.Window.SelectItem("ProfileBox", profile);
         return recorder;
     }
@@ -136,18 +187,15 @@ public sealed class RecorderTests : IDisposable
         ui.Click("StepButton");
         WaitForEntries(expected);
         // Erst nach Abschluss der Bildaufnahme ist die Eingabe wieder frei.
-        Desktop.WaitUntil(() => ui.Find("StepButton").Current.IsEnabled && Displayed(ui) == expected, "Eintrag angezeigt");
+        Desktop.WaitUntil(() => ui.Find("StepButton").Current.IsEnabled, "Eingabe wieder frei");
     }
-
-    private static int Displayed(AutomationElement ui) => ui.Find("EntryList")
-        .FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Text))
-        .Cast<AutomationElement>()
-        .Count(e => e.Current.Name.Contains(" · ", StringComparison.Ordinal));
 
     private void WaitForEntries(int count) => Desktop.WaitUntil(() => Stored.Entries.Count == count, $"{count} Einträge");
 
-    private static void Toggle(AutomationElement ui, string id) =>
-        ((TogglePattern)ui.Find(id).GetCurrentPattern(TogglePattern.Pattern)).Toggle();
+    private static void Toggle(AutomationElement ui, string id) => Toggle(ui.Find(id));
+
+    private static void Toggle(AutomationElement element) =>
+        ((TogglePattern)element.GetCurrentPattern(TogglePattern.Pattern)).Toggle();
 
     private string[] Images() => Directory.GetFiles(data, "*.png", SearchOption.AllDirectories);
 

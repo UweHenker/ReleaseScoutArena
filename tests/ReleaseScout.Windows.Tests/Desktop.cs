@@ -24,11 +24,12 @@ internal sealed class App : IDisposable
     public static readonly ApplicationProfile TestAppProfile =
         ProfileCatalog.Load(Path.Combine(Folder, "profiles")).Profiles.Single(p => p.Id == "scout-testapp");
 
-    public App(string name, string? dataDirectory = null)
+    public App(string name, string? dataDirectory = null, string? server = null)
     {
         var start = new ProcessStartInfo(Path.Combine(Folder, name + ".exe"));
         if (dataDirectory is not null)
             start.Environment["RELEASESCOUT_DATA"] = dataDirectory;
+        start.Environment["RELEASESCOUT_SERVER"] = server ?? "";
         Process = Process.Start(start)!;
         Window = Desktop.WaitFor(() =>
         {
@@ -203,6 +204,8 @@ internal sealed class CoveringWindow : IDisposable
                 WindowStyle = WindowStyle.None,
                 WindowState = WindowState.Maximized,
                 Topmost = true,
+                // ContentRendered wird nur für Fenster mit Inhalt ausgelöst.
+                Content = new System.Windows.Controls.Border(),
             };
             window.ContentRendered += (_, _) => shown.Set();
             dispatcher = Dispatcher.CurrentDispatcher;

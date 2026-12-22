@@ -1,0 +1,58 @@
+<Window x:Class="ReleaseScout.Recorder.ReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Meldung prüfen" Width="700" Height="800" MinWidth="560" MinHeight="480"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Background="#F2F4F7" Padding="16,10">
+      <StackPanel>
+        <TextBlock x:Name="ReportMessage" TextWrapping="Wrap" Margin="0,0,0,10" AutomationProperties.LiveSetting="Assertive" />
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="SubmitButton" Content="An die QS _senden" Click="OnSubmit" />
+          <Button x:Name="DraftButton" Content="_KI-Entwurf" Click="OnDraft" />
+          <Button x:Name="CloseButton" Content="S_chließen" IsCancel="True" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
+      <StackPanel x:Name="ReportForm">
+        <TextBlock x:Name="ReportInfo" TextWrapping="Wrap" />
+        <Label Content="_Titel" Target="{Binding ElementName=TitleBox}" />
+        <TextBox x:Name="TitleBox" Padding="4" MaxLength="200" />
+        <Label Content="_Voraussetzungen (optional)" Target="{Binding ElementName=PreconditionsBox}" />
+        <TextBox x:Name="PreconditionsBox" Padding="4" MinLines="2" MaxLength="4000" AcceptsReturn="True" TextWrapping="Wrap" />
+        <TextBlock Style="{StaticResource Heading}" Text="Schritte und Belege" Margin="0,16,0,4" />
+        <TextBlock x:Name="SelectionText" Margin="0,0,0,8" TextWrapping="Wrap" Foreground="#475467" />
+        <ItemsControl x:Name="StepList" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="0,0,0,16">
+                <CheckBox Content="{Binding Heading}" IsChecked="{Binding Include}" FontWeight="SemiBold"
+                          AutomationProperties.AutomationId="IncludeStep" />
+                <StackPanel Margin="20,4,0,0" IsEnabled="{Binding Include}">
+                  <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Padding="4" MaxLength="4000"
+                           AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{Binding Heading}" />
+                  <TextBlock Text="{Binding ImageNote}" Foreground="#9A3412" Visibility="{Binding NoteVisibility}" />
+                  <StackPanel Visibility="{Binding ImageVisibility}">
+                    <CheckBox Content="Dieses Bild mitsenden" IsChecked="{Binding IncludeImage}" Margin="0,8,0,4"
+                              AutomationProperties.AutomationId="IncludeImage" />
+                    <Border BorderBrush="#98A2B3" BorderThickness="1" HorizontalAlignment="Left">
+                      <Image Source="{Binding Image}" MaxWidth="560" StretchDirection="DownOnly"
+                             AutomationProperties.Name="Bild des Testfensters" />
+                    </Border>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Label Content="S_oll" Target="{Binding ElementName=ExpectedBox}" />
+        <TextBox x:Name="ExpectedBox" Padding="4" MinLines="2" MaxLength="4000" AcceptsReturn="True" TextWrapping="Wrap" />
+        <Label Content="_Ist" Target="{Binding ElementName=ActualBox}" />
+        <TextBox x:Name="ActualBox" Padding="4" MinLines="2" MaxLength="4000" AcceptsReturn="True" TextWrapping="Wrap" />
+        <Label Content="Offene _Fragen (optional)" Target="{Binding ElementName=QuestionsBox}" />
+        <TextBox x:Name="QuestionsBox" Padding="4" MinLines="2" MaxLength="4000" AcceptsReturn="True" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

@@ -22,7 +22,8 @@ internal sealed record SessionItem(StoredSession Session, string Label)
             notes.Add($"{document.Interruptions.Count}× unterbrochen");
         if (session.MissingImages > 0)
             notes.Add($"fehlende Bilder: {session.MissingImages}");
-        var state = document.Status == SessionStatus.Completed ? "Abgeschlossen" : "Unvollständig";
+        var state = session.Submitted ? "Eingereicht"
+            : document.Status == SessionStatus.Completed ? "Abgeschlossen" : "Unvollständig";
         return new(session,
             $"{state} · {document.StartedAt.ToLocalTime():dd.MM.yyyy HH:mm} · {document.ApplicationName} · {string.Join(", ", notes)}");
     }

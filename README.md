@@ -8,10 +8,10 @@ er begleitet, steht in einem Profil.
 
 | Baustein | Projekt | Stand |
 |---|---|---|
-| Rekorder (WPF) | `src/ReleaseScout.Recorder` | nutzbar, speichert lokal |
+| Rekorder (WPF) | `src/ReleaseScout.Recorder` | nutzbar, reicht geprüfte Meldungen ein |
 | Test-App mit absichtlichem Fehler (WPF) | `src/ReleaseScout.TestApp` | nutzbar |
 | Probeaufbau (Konsole) | `src/ReleaseScout.Probe` | nutzbar |
-| Intranet-Dienst (ASP.NET Core) | `src/ReleaseScout.Intranet` | nur Gerüst mit Startseite und `/health` |
+| Intranet-Dienst (ASP.NET Core) | `src/ReleaseScout.Intranet` | Anmeldung, Meldungen, KI-Entwurf. QS-Entscheidungen und Punkte fehlen noch |
 
 `ReleaseScout.Core` enthält Sitzungen, Profile und Speicherung ohne Windows-Bezug, `ReleaseScout.Windows` die
 Fensteraufnahme und UI-Automation.
@@ -43,6 +43,23 @@ dotnet run --project src/ReleaseScout.Recorder
 dotnet run --project src/ReleaseScout.Intranet
 ```
 
+Der Dienst startet dabei mit Demo-Anmeldung und KI-Testadapter auf <http://localhost:5080>. Vorher einmalig im Ordner
+`src/ReleaseScout.Intranet` einrichten (mit `$env:ASPNETCORE_ENVIRONMENT = 'Development'`):
+
+```powershell
+dotnet run --no-launch-profile -- participant set DEMO\QS admin "QS Demo"
+```
+
+```powershell
+dotnet run --no-launch-profile -- profile approve ../../profiles/scout-testapp.profile.json
+```
+
+```powershell
+dotnet run --no-launch-profile -- release open SCOUT-TESTAPP Demo 0.2.0.0
+```
+
+Den Rekorder verbindet `$env:RELEASESCOUT_SERVER = 'http://localhost:5080'` vor dem Start.
+
 Unter Linux und macOS lässt sich die Solution bauen. Ausführbar sind dort nur `ReleaseScout.Core.Tests`,
 `ReleaseScout.Intranet.Tests` und der Intranet-Dienst.
 
@@ -59,7 +76,7 @@ getestet und wieder deinstalliert wurde.
 Stille Installation:
 
 ```powershell
-msiexec /i ReleaseScoutArena-0.1.0-x64.msi /qn
+msiexec /i ReleaseScoutArena-0.2.0-x64.msi /qn
 ```
 
 Das MSI ist nicht signiert, Windows zeigt daher „Unbekannter Herausgeber“. Für ein Update die `Version` in
@@ -67,7 +84,8 @@ Das MSI ist nicht signiert, Windows zeigt daher „Unbekannter Herausgeber“. F
 
 ## Was der Rekorder speichert
 
-- Aufnahmen liegen unter `%LOCALAPPDATA%\ReleaseScoutArena\sessions`, je Sitzung ein Ordner. Es wird nichts versendet.
+- Aufnahmen liegen unter `%LOCALAPPDATA%\ReleaseScoutArena\sessions`, je Sitzung ein Ordner. Gesendet
+  wird nur, was der Support unter „Meldung vorbereiten“ auswählt und absendet. Bilder sind dort zunächst abgewählt.
   Für Tests lässt sich der Ort mit der Umgebungsvariable `RELEASESCOUT_DATA` ändern.
 - Ein Bild entsteht nur beim Festhalten eines Eintrags und nur vom gewählten Testfenster oder dessen offenem Dialog.
   Der Bildschirm wird nie kopiert, verdeckende fremde Fenster erscheinen deshalb nicht.
@@ -80,6 +98,8 @@ Das MSI ist nicht signiert, Windows zeigt daher „Unbekannter Herausgeber“. F
 
 - [Probeaufbau und Ergebnisse](docs/probeaufbau.md)
 - [Profilformat](docs/profilformat.md)
+- [Betrieb des Intranet-Dienstes](docs/betrieb.md)
+- [Meldungen und KI-Entwurf](docs/meldungen.md)
 - [Missionen](docs/missionen.md)
 
 ## Regeln für das Repository

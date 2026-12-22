@@ -177,6 +177,7 @@ public partial class MainWindow
         ResumeButton.IsEnabled = document.Status is SessionStatus.Paused or SessionStatus.Interrupted;
         StopButton.IsEnabled = document.Status != SessionStatus.Completed;
         BackButton.IsEnabled = !recording && !capturing;
+        ReportButton.IsEnabled = document.Status == SessionStatus.Completed && document.Entries.Count > 0;
         EntryPanel.IsEnabled = recording && !capturing;
         ImageCheck.IsEnabled = session.HasWindow;
         WindowPanel.Visibility = document.Status != SessionStatus.Completed && SessionProfile?.Capture.Enabled == true
@@ -201,7 +202,7 @@ public partial class MainWindow
     private void OnResume(object sender, RoutedEventArgs e) => Change(s => s.Resume(), "Die Aufnahme läuft wieder.");
 
     private void OnStop(object sender, RoutedEventArgs e) =>
-        Change(s => s.Stop(), "Die Aufnahme ist abgeschlossen und lokal gespeichert.");
+        Change(s => s.Stop(), "Die Aufnahme ist abgeschlossen und lokal gespeichert. Sie können jetzt die Meldung vorbereiten.");
 
     private void OnRebindOpened(object? sender, EventArgs e)
     {
@@ -271,6 +272,14 @@ public partial class MainWindow
         Change(s => s.RemoveImage(item.Id), "Das Bild wurde gelöscht.");
         RefreshEntries();
     }
+
+    private void OnReport(object sender, RoutedEventArgs e) => Try(() =>
+    {
+        new ReportWindow(session!, store) { Owner = this }.ShowDialog();
+        MessageText.Text = session!.OpenReport().SubmittedAt is { } at
+            ? $"Die Meldung wurde am {at.ToLocalTime():dd.MM.yyyy HH:mm} eingereicht."
+            : "Der Meldungsentwurf ist lokal gespeichert.";
+    });
 
     private void OnBack(object sender, RoutedEventArgs e)
     {

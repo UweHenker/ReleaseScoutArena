@@ -33,5 +33,5 @@ Testinstanz ist, darf `capture.enabled` nicht auf `true` gesetzt werden.
 
 ## Noch offen aus RS-12 (#13)
 
-Das Format ist nur so weit umgesetzt, wie es der Rekorder für RS-02 braucht. Es fehlen die geprüften Werte für
-MEDICAL OFFICE und die Übernahme von Profil-ID und Version in das Meldepaket.
+Die geprüften Werte für MEDICAL OFFICE fehlen. Profil-ID und Profilversion stehen inzwischen in jedem Meldepaket, und der
+Dienst nimmt nur freigegebene Profilfassungen an.

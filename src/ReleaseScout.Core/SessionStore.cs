@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace ReleaseScout.Core;
 
 /// <summary>Eintrag der Sitzungsliste. <see cref="Document"/> ist null, wenn die Datei nicht lesbar ist.</summary>
-public sealed record StoredSession(Guid Id, SessionDocument? Document, bool InUse, int MissingImages);
+public sealed record StoredSession(Guid Id, SessionDocument? Document, bool InUse, int MissingImages, bool Submitted);
 
 /// <summary>
 /// Legt je Session einen Ordner mit session.json und Bildern an. Dateien werden erst vollständig
@@ -12,6 +12,7 @@ public sealed record StoredSession(Guid Id, SessionDocument? Document, bool InUs
 public sealed class SessionStore(string root)
 {
     private const string DocumentName = "session.json";
+    private const string ReportName = "report.json";
     private const string LockName = "session.lock";
     private const string ImagesName = "images";
 
@@ -31,17 +32,26 @@ public sealed class SessionStore(string root)
         WriteAtomically(Path.Combine(SessionDirectory(document.Id), DocumentName),
             JsonSerializer.SerializeToUtf8Bytes(document, JsonDefaults.Options));
 
+    internal void Save(Guid id, ReportDocument report) =>
+        WriteAtomically(Path.Combine(SessionDirectory(id), ReportName),
+            JsonSerializer.SerializeToUtf8Bytes(report, JsonDefaults.Options));
+
+    internal ReportDocument? LoadReport(Guid id)
+    {
+        var path = Path.Combine(SessionDirectory(id), ReportName);
+        return File.Exists(path) ? Read<ReportDocument>(path) : null;
+    }
+
+    internal byte[] ReadImage(Guid id, string image) => File.ReadAllBytes(ImagePath(id, image));
+
     internal void SaveImage(Guid id, string image, byte[] png) => WriteAtomically(ImagePath(id, image), png);
 
     internal void DeleteImage(Guid id, string image) => File.Delete(ImagePath(id, image));
 
     internal SessionDocument Load(Guid id)
     {
-        // Lesen darf das Ersetzen der Datei durch einen anderen Rekorder nicht blockieren.
-        using var stream = new FileStream(Path.Combine(SessionDirectory(id), DocumentName), FileMode.Open,
-            FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        var document = JsonSerializer.Deserialize<SessionDocument>(stream, JsonDefaults.Options);
-        if (document is null || document.Id != id || document.SchemaVersion != SessionDocument.CurrentSchemaVersion)
+        var document = Read<SessionDocument>(Path.Combine(SessionDirectory(id), DocumentName));
+        if (document.Id != id || document.SchemaVersion != SessionDocument.CurrentSchemaVersion)
             throw new JsonException("Die Session passt nicht zum erwarteten Format.");
         return document;
     }
@@ -70,17 +80,19 @@ public sealed class SessionStore(string root)
 
             SessionDocument? document = null;
             var missing = 0;
+            var submitted = false;
             try
             {
                 document = Load(id);
                 missing = document.Entries.Count(e => e.Image is not null && !File.Exists(ImagePath(id, e.Image)));
+                submitted = LoadReport(id)?.SubmittedAt is not null;
             }
             catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
             {
                 // Unlesbare Sessions bleiben in der Liste, damit der Support sie verwerfen kann.
             }
 
-            sessions.Add(new(id, document, IsInUse(id), missing));
+            sessions.Add(new(id, document, IsInUse(id), missing, submitted));
         }
 
         return [.. sessions.OrderByDescending(s => s.Document?.StartedAt ?? DateTimeOffset.MinValue)];
@@ -112,6 +124,13 @@ public sealed class SessionStore(string root)
     private string SessionDirectory(Guid id) => Path.Combine(Root, id.ToString("D"));
 
     private string ImagesDirectory(Guid id) => Path.Combine(SessionDirectory(id), ImagesName);
+
+    private static T Read<T>(string path) where T : class
+    {
+        // Lesen darf das Ersetzen der Datei durch einen anderen Rekorder nicht blockieren.
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return JsonSerializer.Deserialize<T>(stream, JsonDefaults.Options) ?? throw new JsonException("Die Datei ist leer.");
+    }
 
     private static void WriteAtomically(string path, byte[] content)
     {

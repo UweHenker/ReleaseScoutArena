@@ -1,0 +1,45 @@
+@page "/reports/{id:guid}"
+@model ReleaseScout.Intranet.Pages.Reports.DetailModel
+@{
+  var report = Model.Report;
+  ViewData["Title"] = report.Title;
+}
+<h1 class="text">@report.Title</h1>
+@if (report.WasInterrupted)
+{
+  <p><strong>Die Aufnahme war unterbrochen.</strong> Schritte können fehlen.</p>
+}
+<dl>
+  <dt>Anwendung</dt><dd>@report.Profile!.ApplicationName</dd>
+  <dt>Testumgebung</dt><dd>@report.Profile.Environment</dd>
+  <dt>Release</dt><dd>@report.ReleaseBuild!.Name</dd>
+  <dt>Build</dt><dd>@report.ReleaseBuild.Build</dd>
+  <dt>Gemeldet von</dt><dd>@report.Participant!.DisplayName</dd>
+  <dt>Eingang</dt><dd>@report.ReceivedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+  <dt>Profil</dt><dd>@report.ProfileId, Version @report.ProfileVersion</dd>
+  <dt>Meldungs-ID</dt><dd>@report.Id</dd>
+</dl>
+<h2>Voraussetzungen</h2>
+<p class="text">@(report.Preconditions ?? "Keine Angabe")</p>
+<h2>Schritte</h2>
+<ol>
+  @foreach (var entry in report.Entries)
+  {
+    <li>
+      <span class="text">@if (entry.Kind == EntryKind.Finding) {<strong>Fund: </strong>}@entry.Text</span>
+      @if (Model.Images.Contains(entry.Id))
+      {
+        <img src="/api/reports/@report.Id/images/@entry.Id" alt="Testfenster zu Eintrag @entry.Number" loading="lazy" />
+      }
+    </li>
+  }
+</ol>
+<h2>Soll</h2>
+<p class="text">@report.Expected</p>
+<h2>Ist</h2>
+<p class="text">@report.Actual</p>
+@if (report.OpenQuestions is not null)
+{
+  <h2>Offene Fragen</h2>
+  <p class="text">@report.OpenQuestions</p>
+}

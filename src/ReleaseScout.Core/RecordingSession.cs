@@ -243,6 +243,66 @@ public sealed class RecordingSession : IDisposable
         }
     }
 
+    /// <summary>Lädt den Meldungsentwurf oder legt ihn samt Einreichungs-ID an.</summary>
+    public ReportDocument OpenReport()
+    {
+        lock (gate)
+        {
+            Require(SessionStatus.Completed);
+            if (store.LoadReport(document.Id) is { } existing)
+                return existing;
+            var report = ReportDocument.For(document);
+            store.Save(document.Id, report);
+            return report;
+        }
+    }
+
+    public void SaveReport(ReportDocument report)
+    {
+        lock (gate)
+        {
+            var stored = store.LoadReport(document.Id);
+            if (stored?.SubmittedAt is not null)
+                throw new InvalidOperationException("Die Meldung ist bereits eingereicht.");
+            if (stored?.SubmissionId != report.SubmissionId)
+                throw new InvalidOperationException("Der Entwurf gehört nicht zu dieser Session.");
+            store.Save(document.Id, report);
+        }
+    }
+
+    /// <summary>
+    /// Speichert den Entwurf und reicht ihn ein. Der gespeicherte Stand entspricht immer dem gesendeten, damit
+    /// eine Wiederholung nach Zeitüberschreitung oder Neustart denselben Inhalt trägt.
+    /// </summary>
+    public async Task<(ReportDocument Report, SubmissionResult Result)> SubmitAsync(ReportDocument report, ScoutClient client)
+    {
+        SaveReport(report);
+        if (report.Release is null)
+        {
+            report = report with { Release = await client.FindReleaseAsync(Document.ProductId, Document.Build) };
+            SaveReport(report);
+        }
+
+        var package = report.ToPackage(Document, image => store.ReadImage(Document.Id, image));
+        if (package.Validate() is { Count: > 0 } errors)
+            return (report, new(SubmissionOutcome.Rejected, string.Join(System.Environment.NewLine, errors)));
+
+        var result = await client.SubmitAsync(package);
+        if (result.Outcome == SubmissionOutcome.Accepted)
+        {
+            report = report with { SubmittedAt = result.Receipt!.ReceivedAt };
+            SaveReport(report);
+        }
+        else if (result.Outcome == SubmissionOutcome.Rejected)
+        {
+            // Nichts gespeichert: Das Release darf beim nächsten Versuch neu ermittelt werden.
+            report = report with { Release = null };
+            SaveReport(report);
+        }
+
+        return (report, result);
+    }
+
     public void Dispose() => sessionLock.Dispose();
 
     private static string? BuildOf(ApplicationProfile profile, WindowSnapshot? window) =>
